@@ -272,7 +272,10 @@ export const demoStore = {
       servicesImpacted: data.servicesImpacted || [],
       startedAt: data.startedAt,
       resolvedAt: data.resolvedAt,
-      timeline: [],
+      timeline: [{
+        id: `t-${Date.now()}`, timestamp: now, author: 'System',
+        description: `Incident opened as ${data.status}`,
+      }],
       actionItems: [],
       auditLog: [
         {
@@ -300,6 +303,12 @@ export const demoStore = {
       ...updates,
       updatedAt: new Date().toISOString(),
     };
+    if (updates.status && updates.status !== items[index].status) {
+      updated.timeline = [...items[index].timeline, {
+        id: `t-${Date.now()}`, timestamp: updated.updatedAt, author: 'System',
+        description: `Status changed from ${items[index].status} to ${updates.status}`,
+      }].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+    }
     items[index] = updated;
     saveIncidents(items);
     return updated;
