@@ -1,4 +1,4 @@
-import { BasicTracerProvider, InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { TracerProvider, InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 import { lifecycle, persist } from '../lifecycle';
 
 test('records creation and actual transitions once in time order', () => {
@@ -10,7 +10,7 @@ test('records creation and actual transitions once in time order', () => {
 
 test('finishes spans on success and errors without exporting incident content', async () => {
   const sink = new InMemorySpanExporter();
-  const provider = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(sink)] });
+  const provider = new TracerProvider({ spanProcessors: [new SimpleSpanProcessor({ exporter: sink })] });
   const tracer = provider.getTracer('test');
   await persist('create', 'investigating', async () => 'private', tracer);
   await expect(persist('update', 'resolved', async () => { throw Error('private'); }, tracer)).rejects.toThrow();
