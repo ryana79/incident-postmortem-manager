@@ -5,6 +5,10 @@ export default function UserMenu() {
   const { user, loading, login, logout, isAuthenticated } = useAuth();
   const [showMenu, setShowMenu] = useState(false);
 
+  if (import.meta.env.MODE === 'demo') {
+    return <span title="Changes stay in this browser">Local demo</span>;
+  }
+
   if (loading) {
     return <div className="user-menu-skeleton" />;
   }
