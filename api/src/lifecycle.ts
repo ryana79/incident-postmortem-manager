@@ -1,12 +1,12 @@
 import { SpanStatusCode, trace, Tracer } from '@opentelemetry/api';
-import { BasicTracerProvider, BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { TracerProvider, BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import type { Incident, TimelineEvent } from './types';
 import { uuid } from './utils';
 
 const endpoint = process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT;
-const provider = endpoint ? new BasicTracerProvider({
-  spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter({ url: endpoint }))],
+const provider = endpoint ? new TracerProvider({
+  spanProcessors: [new BatchSpanProcessor({ exporter: new OTLPTraceExporter({ url: endpoint }) })],
 }) : trace;
 const tracer = provider.getTracer('incident-lifecycle');
 
