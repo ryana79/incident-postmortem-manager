@@ -23,7 +23,7 @@ An Azure-first, 3-tier application to create and manage incident postmortems: in
 
 ## Demo
 
-- **Live Demo**: [https://incident-postmortem-manager.netlify.app](https://incident-postmortem-manager.netlify.app)
+- **Live Demo**: [https://incident-postmortem-manager.vercel.app](https://incident-postmortem-manager.vercel.app)
 - **Source**: https://github.com/ryana79/incident-postmortem-manager
 
 To stand up a dedicated Azure infrastructure instance with Cosmos DB and Azure Functions, follow [DEPLOY.md](DEPLOY.md), or run locally via the quickstart below.
