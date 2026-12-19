@@ -14,7 +14,7 @@ An Azure-first, 3-tier application to create and manage incident postmortems: in
 ## Engineering Highlights
 
 - **Serverless REST API with 14 endpoints** (Azure Functions, Node.js 20, TypeScript) covering incident CRUD, timeline events, action items, Markdown export, and 3 AI-assisted analysis routes.
-- **43 Jest unit tests** run with coverage reporting on every push. See the CI badge above and the coverage summary in each workflow run.
+- **45 Jest unit tests** run with coverage reporting on every push. See the CI badge above and the coverage summary in each workflow run.
 - **~960 lines of Infrastructure as Code** in two parallel stacks: Azure Bicep (core, monitoring, optional AKS) and Terraform, so the same environment is reproducible either way.
 - **CI/CD with safety rails**: GitHub Actions pipeline runs build → test → coverage → Bicep `what-if` preview before any deploy touches Azure.
 - **Least-privilege security**: Managed Identity for Cosmos DB access (no connection strings in app code), Entra ID auth, RBAC.
@@ -198,3 +198,21 @@ to export batched create/update storage spans. The only custom attribute is the 
 enum. Descriptions, request bodies, names and tenant identifiers stay out of spans.
 Without an endpoint the API uses the host's tracer, which can be a no-op.
 Run `cd api && npm test -- --runInBand` for in-memory exporter and lifecycle checks.
+
+### Static demo on Vercel
+
+Use the `web` root directory. Its vercel.json builds the Vite demo and routes
+direct incident links to the app. The demo uses browser storage and sample
+data only. It does not require a paid database, Azure credentials or an AI key.
+Data stays with each browser origin, so previous entries on Netlify will not
+follow a visitor to a different domain. Use example data only.
+
+```sh
+cd web
+npm ci
+node tests/timeline.mjs
+npm run build:demo
+npm run preview
+```
+
+The default `npm run build` remains available for the Azure deployment.

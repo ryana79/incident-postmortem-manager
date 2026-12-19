@@ -37,6 +37,8 @@ export function clearAuthCache() {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  // Use the existing local demo handlers without sending examples to Azure.
+  if (import.meta.env.MODE === 'demo') throw new Error('Browser demo');
   // Get the client principal for auth
   const principal = await getClientPrincipal();
   
@@ -155,6 +157,7 @@ export const deleteActionItem = async (incidentId: string, actionId: string): Pr
 
 // ─── Export ──────────────────────────────────────────────────────────────────
 export const exportMarkdown = async (incidentId: string): Promise<string> => {
+  if (import.meta.env.MODE === 'demo') return demoStore.exportMarkdown(incidentId);
   try {
     const principal = await getClientPrincipal();
     const headers: Record<string, string> = {};

@@ -24,7 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchUser();
+    if (import.meta.env.MODE === 'demo') setLoading(false);
+    else fetchUser();
   }, []);
 
   async function fetchUser() {
