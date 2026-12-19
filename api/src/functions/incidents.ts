@@ -1,3 +1,4 @@
+import { lifecycle, persist } from '../lifecycle';
 import { app, HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getContainer } from '../db';
 import {
@@ -66,7 +67,7 @@ app.http('createIncident', {
       id: uuid(),
       tenantId,
       ...parsed.data,
-      timeline: [],
+      timeline: lifecycle([], undefined, parsed.data.status, now),
       actionItems: [],
       auditLog: [createAuditEntry(username, 'created')],
       createdAt: now,
@@ -74,7 +75,7 @@ app.http('createIncident', {
     };
 
     const container = getContainer();
-    await container.items.create(incident);
+    await persist('create', incident.status, () => container.items.create(incident));
     return jsonResponse(incident, 201);
   },
 });
@@ -96,13 +97,15 @@ app.http('updateIncident', {
     const { resource: existing } = await container.item(id, tenantId).read<Incident>();
     if (!existing) return errorResponse('Not found', 404);
 
+    const timestamp = nowISO();
     const updated: Incident = {
       ...existing,
       ...parsed.data,
-      updatedAt: nowISO(),
+      updatedAt: timestamp,
+      timeline: lifecycle(existing.timeline, existing.status, parsed.data.status ?? existing.status, timestamp),
       auditLog: [...existing.auditLog, createAuditEntry(username, 'updated', JSON.stringify(parsed.data))],
     };
-    await container.item(id, tenantId).replace(updated);
+    await persist('update', updated.status, () => container.item(id, tenantId).replace(updated));
     return jsonResponse(updated);
   },
 });
