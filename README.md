@@ -188,3 +188,13 @@ This creates:
 - **Why two IaC stacks?** Bicep is the Azure-native path with `what-if` previews wired into CI; the Terraform stack mirrors it for teams standardized on multi-cloud tooling. Both provision the same topology.
 - **Why Managed Identity over connection strings?** The Functions app authenticates to Cosmos DB with its Azure-managed identity, so there are no database secrets to rotate, leak, or store in app settings.
 - **Why the optional AKS path?** The serverless tier is the cost-efficient default; the Docker/AKS variant (with Kustomize manifests and horizontal pod autoscaling) exists to demonstrate the same API running in a container-orchestrated environment.
+
+### Incident history and tracing
+
+The Functions API writes an opening event and each status transition with the incident.
+Editing a title alone leaves the timeline unchanged. Earlier incidents are not backfilled.
+Set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to a trusted collector's full HTTP traces URL
+to export batched create/update storage spans. The only custom attribute is the status
+enum. Descriptions, request bodies, names and tenant identifiers stay out of spans.
+Without an endpoint the API uses the host's tracer, which can be a no-op.
+Run `cd api && npm test -- --runInBand` for in-memory exporter and lifecycle checks.
